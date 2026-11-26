@@ -1,0 +1,42 @@
+{
+  "name": "ditado-voz-webcomponent",
+  "version": "0.1.0",
+  "description": "Web Component <ditado-voz>: botão de microfone com modal para ditar, revisar e inserir texto em qualquer campo.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "main": "./dist/ditado-voz.js",
+  "module": "./dist/ditado-voz.js",
+  "types": "./src/ditado-voz.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/ditado-voz.d.ts",
+      "import": "./dist/ditado-voz.js"
+    },
+    "./src": "./src/ditado-voz.js"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "sideEffects": true,
+  "scripts": {
+    "dev": "vite --port 5180 --open /demo/",
+    "dev:rede": "vite --port 5180 --host",
+    "build": "esbuild src/ditado-voz.js --bundle --minify --format=esm --target=es2022 --outfile=dist/ditado-voz.js && esbuild src/ditado-voz.js --bundle --minify --format=iife --target=es2022 --outfile=dist/ditado-voz.iife.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.5",
+    "happy-dom": "^18.0.1",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.4"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

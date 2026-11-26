@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Manual do &lt;ditado-voz&gt;</title>
+<style>
+:root {
+  --fundo: #ffffff; --texto: #1b1b1b; --suave: #555f6d; --borda: #d5dbe5;
+  --destaque: #1351b4; --codigo-fundo: #f3f5f9; --cabecalho: #edf5ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #12161c; --texto: #e6e9ee; --suave: #a3adbb; --borda: #2f3743;
+    --destaque: #7fb0ff; --codigo-fundo: #1c222b; --cabecalho: #1a2638;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--fundo); color: var(--texto);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 4px; }
+h2 { font-size: 1.45rem; margin: 48px 0 12px; padding-top: 12px; border-top: 1px solid var(--borda); }
+h3 { font-size: 1.15rem; margin: 28px 0 8px; }
+a { color: var(--destaque); }
+.data { color: var(--suave); margin-top: 0; }
+.indice { background: var(--codigo-fundo); border: 1px solid var(--borda); border-radius: 8px; padding: 12px 20px; margin: 24px 0; }
+.indice ol { margin: 8px 0 0; padding-left: 20px; }
+code { font: .9em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--codigo-fundo); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--codigo-fundo); border: 1px solid var(--borda); border-radius: 8px; padding: 14px 16px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+.tabela { overflow-x: auto; margin: 16px 0; }
+table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+th, td { border: 1px solid var(--borda); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: var(--cabecalho); }
+td code { white-space: nowrap; }
+@media print {
+  h2 { break-after: avoid; } pre, tr { break-inside: avoid; }
+  .indice { display: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1 id="manual-do-ditado-voz">Manual do <code>&lt;ditado-voz&gt;</code></h1>
+<p class="data">Atualizado em 26/11/2026</p>
+<nav class="indice" aria-label="Sumário"><strong>Sumário</strong><ol><li><a href="#visao-geral">Visão geral</a></li><li><a href="#requisitos">Requisitos</a></li><li><a href="#instalacao">Instalação</a></li><li><a href="#uso-basico">Uso básico</a></li><li><a href="#referencia-da-api">Referência da API</a></li><li><a href="#personalizacao-visual">Personalização visual</a></li><li><a href="#integracao-com-frameworks">Integração com frameworks</a></li><li><a href="#solucao-de-problemas">Solução de problemas</a></li></ol></nav>
+<h2 id="visao-geral">Visão geral</h2>
+<p>O <code>&lt;ditado-voz&gt;</code> adiciona um botão de microfone a qualquer campo de texto: a pessoa fala, revisa a transcrição num modal e envia o texto para o campo. É um Web Component em JavaScript puro, sem dependências, com cerca de 21 KB minificado (7 KB com gzip).</p>
+<p>Fluxo de uso:</p>
+<ol><li>A pessoa clica no botão de microfone e o modal abre com o microfone já ligado.</li><li>Ela fala; o texto aparece em tempo real. Após 3 s de silêncio o microfone desliga sozinho.</li><li>Ela pode corrigir o texto, ouvi-lo em voz alta ou ditar de novo.</li><li>Em <strong>Enviar</strong>, o texto entra no campo e o componente dispara <code>input</code> e <code>change</code>.</li></ol>
+<p>Funciona com <code>textarea</code>, <code>input</code> de texto e elementos <code>contenteditable</code>, em HTML puro ou em qualquer framework. O visual segue o gov.br DS e pode ser ajustado por variáveis CSS.</p>
+<h2 id="requisitos">Requisitos</h2>
+<p>O componente precisa de um navegador com reconhecimento de voz e de uma página em contexto seguro.</p>
+<div class="tabela"><table><thead><tr><th>Requisito</th><th>Detalhe</th></tr></thead><tbody><tr><td>Navegadores</td><td>Chrome, Edge, Safari (desktop e iOS) e Chrome Android. No Firefox o botão não aparece e o campo funciona normalmente.</td></tr><tr><td>Contexto seguro</td><td><code>https://</code> ou <code>http://localhost</code>. Em <code>http://192.168...</code> o navegador bloqueia o microfone.</td></tr><tr><td>Permissão</td><td>A pessoa precisa autorizar o microfone na primeira vez.</td></tr><tr><td>Rede</td><td>O Chrome transcreve nos servidores do Google; sem internet, aparece erro de conexão.</td></tr></tbody></table></div>
+<p><strong>Privacidade (LGPD):</strong> o componente não envia áudio a nenhum servidor próprio, mas o motor do navegador pode enviar o áudio ao fabricante (Google no Chrome, Apple no Safari). Avise as pessoas quando o campo puder receber dados sensíveis.</p>
+<h2 id="instalacao">Instalação</h2>
+<p>O jeito mais simples é copiar um arquivo da pasta <code>dist/</code> para o seu projeto. O pacote é privado e não está no npm, então para instalá-lo como dependência use o caminho local ou o repositório git.</p>
+<div class="tabela"><table><thead><tr><th>Opção</th><th>Quando usar</th><th>Como</th></tr></thead><tbody><tr><td><code>dist/ditado-voz.js</code> (ESM)</td><td>Páginas com <code>&lt;script type=&quot;module&quot;&gt;</code> ou bundlers</td><td>Copie o arquivo e importe-o</td></tr><tr><td><code>dist/ditado-voz.iife.js</code></td><td>Páginas antigas, sem módulos ES</td><td>Copie o arquivo e use <code>&lt;script src&gt;</code></td></tr><tr><td>Dependência local</td><td>Projetos com npm, pnpm ou yarn</td><td><code>npm install ../ditado-voz-webcomponent</code></td></tr></tbody></table></div>
+<p><strong>Opção 1: módulo ES</strong></p>
+<pre><code class="language-html">&lt;script type=&quot;module&quot; src=&quot;/js/ditado-voz.js&quot;&gt;&lt;/script&gt;</code></pre>
+<p><strong>Opção 2: script clássico</strong></p>
+<pre><code class="language-html">&lt;script src=&quot;/js/ditado-voz.iife.js&quot;&gt;&lt;/script&gt;</code></pre>
+<p><strong>Opção 3: dependência do projeto</strong></p>
+<pre><code class="language-bash">npm install ../ditado-voz-webcomponent
+# ou: pnpm add file:../ditado-voz-webcomponent</code></pre>
+<pre><code class="language-js">import 'ditado-voz-webcomponent';</code></pre>
+<p>O import registra a tag <code>&lt;ditado-voz&gt;</code> sozinho; não há nada a inicializar. Para usar outro nome de tag, chame <code>definirDitadoVoz('meu-ditado')</code>.</p>
+<p>Se alterar o código em <code>src/</code>, gere o <code>dist/</code> de novo com <code>pnpm build</code>. O pacote inclui tipos TypeScript em <code>src/ditado-voz.d.ts</code>.</p>
+<h2 id="uso-basico">Uso básico</h2>
+<p>Há três formas de ligar o botão a um campo; a mais comum é envolver o campo com a tag.</p>
+<p><strong>1. Envolvendo o campo</strong> (o botão fica dentro dele, no canto inferior direito)</p>
+<pre><code class="language-html">&lt;ditado-voz&gt;
+  &lt;textarea maxlength=&quot;500&quot; style=&quot;padding-right: 56px&quot;&gt;&lt;/textarea&gt;
+&lt;/ditado-voz&gt;</code></pre>
+<p>Deixe um <code>padding-right</code> no campo (cerca de 56 px no <code>textarea</code> e 48 px no <code>input</code>) para o texto não passar por baixo do botão.</p>
+<p><strong>2. Botão separado, apontando pelo id</strong></p>
+<pre><code class="language-html">&lt;input id=&quot;assunto&quot; type=&quot;text&quot; /&gt;
+&lt;ditado-voz for=&quot;assunto&quot; variante=&quot;botao&quot;&gt;&lt;/ditado-voz&gt;</code></pre>
+<p><strong>3. Apontando por seletor CSS</strong></p>
+<pre><code class="language-html">&lt;div id=&quot;editor&quot; contenteditable=&quot;true&quot;&gt;&lt;/div&gt;
+&lt;ditado-voz alvo=&quot;#editor&quot;&gt;&lt;/ditado-voz&gt;</code></pre>
+<p>Exemplo completo, pronto para salvar como <code>.html</code> e abrir em <code>localhost</code>:</p>
+<pre><code class="language-html">&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot; /&gt;
+  &lt;script type=&quot;module&quot; src=&quot;./ditado-voz.js&quot;&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;label for=&quot;obs&quot;&gt;Observações&lt;/label&gt;
+  &lt;ditado-voz modo-insercao=&quot;cursor&quot;&gt;
+    &lt;textarea id=&quot;obs&quot; rows=&quot;5&quot; maxlength=&quot;500&quot; style=&quot;width:100%; padding-right:56px&quot;&gt;&lt;/textarea&gt;
+  &lt;/ditado-voz&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h2 id="referencia-da-api">Referência da API</h2>
+<p>Tudo se configura por atributos HTML; métodos e eventos servem para controlar o componente por JavaScript.</p>
+<h3 id="atributos">Atributos</h3>
+<div class="tabela"><table><thead><tr><th>Atributo</th><th>Valores</th><th>Padrão</th><th>O que faz</th></tr></thead><tbody><tr><td><code>for</code></td><td>id</td><td>—</td><td>Campo de destino pelo id.</td></tr><tr><td><code>alvo</code></td><td>seletor CSS</td><td>—</td><td>Campo de destino por seletor. Sem <code>for</code> nem <code>alvo</code>, usa o campo filho.</td></tr><tr><td><code>modo-insercao</code></td><td><code>acrescentar</code>, <code>cursor</code>, <code>substituir</code></td><td><code>acrescentar</code></td><td>Onde o texto entra: no final, na posição do cursor ou no lugar do conteúdo.</td></tr><tr><td><code>limite</code></td><td>número</td><td><code>maxlength</code> do campo</td><td>Caracteres disponíveis. Acima disso o modal avisa e corta o texto ao enviar.</td></tr><tr><td><code>variante</code></td><td><code>icone</code>, <code>botao</code></td><td><code>icone</code></td><td>Botão redondo só com ícone, ou botão com texto.</td></tr><tr><td><code>rotulo</code></td><td>texto</td><td><code>Falar por voz</code></td><td>Texto do botão (ou <code>aria-label</code> na variante ícone).</td></tr><tr><td><code>titulo</code></td><td>texto</td><td><code>Ditado por voz</code></td><td>Título do modal.</td></tr><tr><td><code>idioma</code></td><td>código BCP 47</td><td><code>pt-BR</code></td><td>Idioma do reconhecimento e da leitura em voz alta.</td></tr><tr><td><code>silencio-ms</code></td><td>número</td><td><code>3000</code></td><td>Desliga o microfone após esse tempo em silêncio. <code>0</code> desativa.</td></tr><tr><td><code>somente-mobile</code></td><td>booleano</td><td>ausente</td><td>Esconde o botão em telas a partir de 768 px.</td></tr><tr><td><code>desabilitado</code></td><td>booleano</td><td>ausente</td><td>Desabilita o botão.</td></tr></tbody></table></div>
+<h3 id="metodos-e-propriedades">Métodos e propriedades</h3>
+<div class="tabela"><table><thead><tr><th>Nome</th><th>Tipo</th><th>O que faz</th></tr></thead><tbody><tr><td><code>abrir()</code></td><td>método</td><td>Abre o modal e liga o microfone.</td></tr><tr><td><code>fechar()</code></td><td>método</td><td>Fecha o modal.</td></tr><tr><td><code>aberto</code></td><td>boolean (leitura)</td><td>Se o modal está aberto.</td></tr><tr><td><code>texto</code></td><td>string (leitura)</td><td>Texto transcrito no momento.</td></tr><tr><td><code>campo</code></td><td>HTMLElement ou null</td><td>Campo de destino resolvido.</td></tr><tr><td><code>limiteRestante</code></td><td>number (leitura)</td><td>Caracteres ainda disponíveis no campo.</td></tr></tbody></table></div>
+<h3 id="eventos">Eventos</h3>
+<div class="tabela"><table><thead><tr><th>Evento</th><th><code>detail</code></th><th>Quando</th></tr></thead><tbody><tr><td><code>ditado-voz-aberto</code></td><td>—</td><td>O modal abriu e o microfone ligou.</td></tr><tr><td><code>ditado-voz-fechado</code></td><td>—</td><td>O modal fechou (por envio ou pelo X).</td></tr><tr><td><code>ditado-voz-confirmado</code></td><td><code>{ texto, campo }</code></td><td>A pessoa clicou em <strong>Enviar</strong>. Cancelável.</td></tr></tbody></table></div>
+<p>Para tratar o texto você mesmo (enviar a uma API, por exemplo), cancele o evento e a inserção automática não acontece:</p>
+<pre><code class="language-js">const ditado = document.querySelector('ditado-voz');
+ditado.addEventListener('ditado-voz-confirmado', (e) =&gt; {
+  e.preventDefault();
+  console.log('Texto ditado:', e.detail.texto);
+});</code></pre>
+<h2 id="personalizacao-visual">Personalização visual</h2>
+<p>O componente usa as cores do gov.br DS quando elas existem na página; fora disso, ajuste as variáveis CSS abaixo.</p>
+<div class="tabela"><table><thead><tr><th>Variável</th><th>Padrão</th><th>Afeta</th></tr></thead><tbody><tr><td><code>--ditado-voz-cor-primaria</code></td><td><code>#1351b4</code></td><td>Botão e destaques</td></tr><tr><td><code>--ditado-voz-cor-primaria-hover</code></td><td><code>#0c326f</code></td><td>Botão ao passar o mouse</td></tr><tr><td><code>--ditado-voz-cor-primaria-clara</code></td><td><code>#edf5ff</code></td><td>Fundos claros</td></tr><tr><td><code>--ditado-voz-cor-borda</code></td><td><code>#c5d4eb</code></td><td>Bordas</td></tr><tr><td><code>--ditado-voz-cor-texto-forte</code></td><td><code>#071d41</code></td><td>Títulos e texto principal</td></tr><tr><td><code>--ditado-voz-cor-perigo</code></td><td><code>#e52207</code></td><td>Erros e limite estourado</td></tr><tr><td><code>--ditado-voz-cor-aviso-fundo</code></td><td><code>#fff5c2</code></td><td>Fundo dos avisos</td></tr><tr><td><code>--ditado-voz-cor-erro-fundo</code></td><td><code>#fde0db</code></td><td>Fundo das mensagens de erro</td></tr><tr><td><code>--ditado-voz-fonte</code></td><td>herdada</td><td>Fonte do botão e do modal</td></tr><tr><td><code>--ditado-voz-raio-modal</code></td><td><code>16px</code></td><td>Arredondamento do modal</td></tr><tr><td><code>--ditado-voz-direita</code></td><td><code>10px</code></td><td>Posição do botão dentro do campo</td></tr><tr><td><code>--ditado-voz-inferior</code></td><td><code>10px</code></td><td>Posição do botão dentro do campo</td></tr></tbody></table></div>
+<p>Para estilos que as variáveis não cobrem, use as partes expostas: <code>gatilho</code> (o botão), <code>modal</code> e <code>cartao</code> (o conteúdo do modal).</p>
+<pre><code class="language-css">ditado-voz {
+  --ditado-voz-cor-primaria: #0a7d3e;
+  --ditado-voz-fonte: Inter, sans-serif;
+}
+ditado-voz::part(gatilho) {
+  box-shadow: 0 2px 6px rgb(0 0 0 / .2);
+}</code></pre>
+<h2 id="integracao-com-frameworks">Integração com frameworks</h2>
+<p>Em qualquer framework, basta importar o pacote uma vez e usar a tag. Ao inserir o texto, o componente dispara <code>input</code> e <code>change</code> no campo, então <code>v-model</code>, <code>ngModel</code>, Reactive Forms e campos controlados do React se atualizam sozinhos.</p>
+<h3 id="html-puro-php-jsp-razor-django-e-similares">HTML puro, PHP, JSP, Razor, Django e similares</h3>
+<p>Inclua o <code>&lt;script&gt;</code> no layout base e use a tag nos templates. Não há outro passo.</p>
+<h3 id="react">React</h3>
+<pre><code class="language-jsx">import 'ditado-voz-webcomponent';
+
+export function Comentario() {
+  const [texto, setTexto] = useState('');
+  return (
+    &lt;ditado-voz&gt;
+      &lt;textarea value={texto} onChange={(e) =&gt; setTexto(e.target.value)} maxLength={500} /&gt;
+    &lt;/ditado-voz&gt;
+  );
+}</code></pre>
+<p>No React 18 ou anterior, ouça eventos do componente com <code>ref</code> e <code>addEventListener</code>; <code>onDitado-voz-confirmado</code> não funciona. Em TypeScript, declare a tag em <code>JSX.IntrinsicElements</code> se o compilador reclamar.</p>
+<h3 id="vue-3">Vue 3</h3>
+<p>Avise o compilador de que a tag é um custom element, em <code>vite.config</code>:</p>
+<pre><code class="language-js">vue({
+  template: { compilerOptions: { isCustomElement: (tag) =&gt; tag === 'ditado-voz' } }
+})</code></pre>
+<pre><code class="language-vue">&lt;script setup&gt;
+import 'ditado-voz-webcomponent';
+const texto = ref('');
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;ditado-voz&gt;&lt;textarea v-model=&quot;texto&quot; /&gt;&lt;/ditado-voz&gt;
+&lt;/template&gt;</code></pre>
+<h3 id="angular">Angular</h3>
+<p>Importe o pacote em <code>main.ts</code> e adicione <code>CUSTOM_ELEMENTS_SCHEMA</code> ao componente que usa a tag:</p>
+<pre><code class="language-ts">// main.ts
+import 'ditado-voz-webcomponent';
+
+// comentario.component.ts
+@Component({
+  selector: 'app-comentario',
+  standalone: true,
+  imports: [ReactiveFormsModule],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `&lt;ditado-voz&gt;&lt;textarea [formControl]=&quot;comentario&quot;&gt;&lt;/textarea&gt;&lt;/ditado-voz&gt;`
+})
+export class ComentarioComponent {
+  comentario = new FormControl('');
+}</code></pre>
+<h3 id="svelte-solid-lit-e-outros">Svelte, Solid, Lit e outros</h3>
+<p>Importe o pacote e use a tag como qualquer elemento HTML. Esses frameworks aceitam custom elements sem configuração.</p>
+<h2 id="solucao-de-problemas">Solução de problemas</h2>
+<p>A maioria dos problemas vem do navegador ou do endereço da página, não do componente.</p>
+<div class="tabela"><table><thead><tr><th>Sintoma</th><th>Causa provável</th><th>Solução</th></tr></thead><tbody><tr><td>O botão não aparece</td><td>Navegador sem reconhecimento de voz (ex.: Firefox), ou <code>somente-mobile</code> em tela grande</td><td>Teste no Chrome ou Edge; confira os atributos</td></tr><tr><td>&quot;Permissão do microfone negada&quot;</td><td>A pessoa bloqueou o microfone, ou a página não está em HTTPS</td><td>Libere o microfone no cadeado da barra de endereço; sirva por <code>https://</code> ou <code>localhost</code></td></tr><tr><td>&quot;Nenhum microfone foi encontrado&quot;</td><td>Sem microfone conectado ou habilitado</td><td>Conecte um microfone e confira as configurações do sistema</td></tr><tr><td>&quot;Falha de conexão&quot;</td><td>Sem internet; o Chrome transcreve no servidor do Google</td><td>Verifique a rede e tente de novo</td></tr><tr><td>&quot;Nenhuma fala foi identificada&quot;</td><td>Silêncio pelo tempo de <code>silencio-ms</code></td><td>Clique em <strong>Falar novamente</strong> e fale perto do microfone</td></tr><tr><td>O texto entra mas o formulário não atualiza</td><td>O framework não escuta <code>input</code>/<code>change</code> no campo certo</td><td>Confira se o <code>v-model</code>/<code>formControl</code> está no campo de destino, não na tag <code>&lt;ditado-voz&gt;</code></td></tr><tr><td>Vue ou Angular avisam &quot;unknown element&quot;</td><td>Tag não declarada como custom element</td><td>Configure <code>isCustomElement</code> (Vue) ou <code>CUSTOM_ELEMENTS_SCHEMA</code> (Angular)</td></tr><tr><td>Texto passa por baixo do botão</td><td>Falta <code>padding-right</code> no campo</td><td>Use ~56 px no <code>textarea</code> e ~48 px no <code>input</code></td></tr><tr><td>O texto foi cortado</td><td>Passou do <code>maxlength</code> ou do <code>limite</code></td><td>Aumente o limite ou avise a pessoa; o modal já mostra o aviso</td></tr></tbody></table></div>
+<p>Para ver o componente funcionando antes de integrar, rode a demonstração do repositório com <code>pnpm dev</code> e abra <code>http://localhost:5180/demo/</code>.</p>
+</main>
+</body>
+</html>

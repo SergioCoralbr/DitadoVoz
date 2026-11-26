@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ditado por voz — demonstração</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        padding: 24px 16px 48px;
+        font-family: Raleway, system-ui, sans-serif;
+        color: #333;
+        background: #f8f8f8;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        display: grid;
+        gap: 24px;
+      }
+      h1 {
+        font-size: 24px;
+        color: #071d41;
+        margin: 0;
+      }
+      section {
+        background: #fff;
+        border: 1px solid #e6ecf5;
+        border-radius: 12px;
+        padding: 20px;
+        display: grid;
+        gap: 8px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0;
+        color: #071d41;
+      }
+      p.dica {
+        margin: 0 0 4px;
+        font-size: 14px;
+        color: #555;
+      }
+      label {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      textarea,
+      input,
+      [contenteditable] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border: 1px solid #888;
+        border-radius: 6px;
+        font: inherit;
+      }
+      textarea {
+        min-height: 120px;
+        padding-right: 56px;
+        resize: vertical;
+      }
+      input {
+        height: 40px;
+        padding-right: 48px;
+      }
+      [contenteditable] {
+        min-height: 80px;
+      }
+      .linha {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .contador,
+      #log {
+        font-size: 13px;
+        color: #555;
+      }
+      #log {
+        font-family: monospace;
+        white-space: pre-wrap;
+      }
+    </style>
+    <script type="module" src="../src/ditado-voz.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>&lt;ditado-voz&gt; — demonstração</h1>
+
+      <section>
+        <h2>1. Envolvendo um textarea (com limite)</h2>
+        <p class="dica">O botão fica dentro do campo. O texto é acrescentado ao final e respeita o <code>maxlength</code>.</p>
+        <label for="comentario">Deixe um comentário</label>
+        <ditado-voz>
+          <textarea id="comentario" maxlength="500"></textarea>
+        </ditado-voz>
+        <span class="contador" id="contador">500 caracteres restantes</span>
+      </section>
+
+      <section>
+        <h2>2. Envolvendo um input</h2>
+        <label for="assunto">Assunto</label>
+        <ditado-voz modo-insercao="substituir">
+          <input id="assunto" type="text" maxlength="80" />
+        </ditado-voz>
+      </section>
+
+      <section>
+        <h2>3. Botão separado apontando para o campo (<code>for</code>), inserindo no cursor</h2>
+        <label for="descricao">Descrição</label>
+        <textarea id="descricao"></textarea>
+        <div class="linha">
+          <ditado-voz for="descricao" variante="botao" modo-insercao="cursor" rotulo="Ditar descrição"></ditado-voz>
+        </div>
+      </section>
+
+      <section>
+        <h2>4. Editor contenteditable</h2>
+        <div id="editor" contenteditable="true" aria-label="Editor de texto"></div>
+        <div class="linha">
+          <ditado-voz alvo="#editor" variante="botao"></ditado-voz>
+        </div>
+      </section>
+
+      <section>
+        <h2>Eventos</h2>
+        <div id="log">Nenhum evento ainda.</div>
+      </section>
+    </main>
+
+    <script type="module">
+      const comentario = document.getElementById('comentario');
+      const contador = document.getElementById('contador');
+      comentario.addEventListener('input', () => {
+        contador.textContent = `${500 - comentario.value.length} caracteres restantes`;
+      });
+
+      const log = document.getElementById('log');
+      for (const nome of ['ditado-voz-aberto', 'ditado-voz-fechado', 'ditado-voz-confirmado']) {
+        document.addEventListener(nome, (evento) => {
+          const detalhe = evento.detail ? ` → "${evento.detail.texto}"` : '';
+          log.textContent = `${new Date().toLocaleTimeString()} ${nome}${detalhe}\n` + log.textContent.replace('Nenhum evento ainda.', '');
+        });
+      }
+    </script>
+  </body>
+</html>
